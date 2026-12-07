@@ -1,0 +1,7 @@
+tmp/
+bin/
+.env
+.env.cloud
+samples/*.mp4
+samples/*.mov
+.DS_Store

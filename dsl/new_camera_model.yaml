@@ -1,0 +1,30 @@
+name: new_camera_model
+version: 1
+description: New camera model profile. Stabilized footage, HLS plus a low and a high bitrate rendition, an edit proxy and a thumbnail. Added by config, no code change.
+derivatives:
+  - kind: metadata
+    depends_on: []
+  - kind: stabilize
+    depends_on: [metadata]
+    config:
+      sleep_ms: 1500
+  - kind: ffmpeg_encode
+    depends_on: [stabilize]
+  - kind: edit_proxy
+    depends_on: [stabilize]
+  - kind: hls
+    depends_on: [ffmpeg_encode]
+  - kind: thumbnail
+    depends_on: [ffmpeg_encode]
+  - kind: bitrate_low
+    depends_on: [hls]
+  - kind: bitrate_high
+    depends_on: [hls]
+  - kind: publish
+    depends_on:
+      - metadata
+      - hls
+      - bitrate_low
+      - bitrate_high
+      - edit_proxy
+      - thumbnail

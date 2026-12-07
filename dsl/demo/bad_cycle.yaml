@@ -1,0 +1,8 @@
+name: bad_cycle
+version: 1
+description: Invalid on purpose. metadata and publish depend on each other, so the starter rejects it.
+derivatives:
+  - kind: metadata
+    depends_on: [publish]
+  - kind: publish
+    depends_on: [metadata]

@@ -23,10 +23,15 @@ workflow as defense-in-depth):
 4. Every `kind` must be a known `DerivativeKind` (see `internal/types/types.go`).
 5. Every `depends_on` entry must reference a `kind` present in the same file.
 6. The dependency graph must be a DAG (no cycles).
+7. Each `kind` appears at most once in a plan.
 
-A malformed YAML never reaches the worker: the starter rejects it before
-calling `ExecuteWorkflow`.
+Each entry under `derivatives` is one step. A malformed plan never reaches the
+Worker: the starter rejects it before calling `ExecuteWorkflow`.
 
-To add a new plan: drop a new YAML file in this directory, no code change
-required. The worker picks it up the next time the starter is invoked with
-`--plan-file`.
+To add a new plan, drop a new YAML file in this directory. No code change or
+Worker restart is needed: the starter reads the file when you pass it with
+`--plan-file`, and puts the whole plan in the Workflow's input. Runs already in
+flight keep the plan they started with.
+
+Steps added to a running Workflow with the `add_derivative` Signal run after
+the plan finishes, so their `depends_on` can't name plan steps.

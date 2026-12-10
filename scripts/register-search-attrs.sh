@@ -12,7 +12,11 @@ create_dev() {
     # A dev server that just started can refuse the first call, so check the
     # list and retry instead of trusting one create.
     for _ in 1 2 3 4 5 6 7 8 9 10; do
-        if temporal operator search-attribute list 2>/dev/null | grep -qw "$name"; then
+        # Read the whole list first: with pipefail, "list | grep -q" can fail
+        # when grep exits early and the list command gets SIGPIPE.
+        local current
+        current="$(temporal operator search-attribute list 2>/dev/null || true)"
+        if grep -qw "$name" <<<"$current"; then
             echo "  $name ($type) present"
             return 0
         fi

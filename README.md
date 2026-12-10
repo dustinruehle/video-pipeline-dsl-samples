@@ -15,20 +15,10 @@ It's written in Go with the [Temporal Go SDK](https://docs.temporal.io/develop/g
 
 ## How it works
 
-```mermaid
-flowchart LR
-  subgraph yours["Your code"]
-    P["Plan file<br/>dsl/*.yaml"] --> S["Starter<br/>cmd/starter"]
-    W["Worker<br/>cmd/worker<br/>runs the Workflow and its Activities"]
-  end
-  subgraph temporal["Temporal Service: dev server or Temporal Cloud"]
-    T["Task Queue<br/>video-pipeline-dsl"]
-    H["Event History<br/>one per run"]
-  end
-  S -- "start a Workflow<br/>with the plan as input" --> T
-  W -- "polls for Workflow<br/>and Activity Tasks" --> T
-  W -- "each step's result" --> H
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.svg">
+  <img src="docs/how-it-works-light.svg" alt="Your code on the left: a plan file read by the starter, and a Worker that runs the Workflow and its Activity. Temporal Service on the right: the Task Queue and one Event History per run. The starter starts a Workflow with the plan as input; the Worker polls the Task Queue for tasks and returns results; Temporal records each result in the Event History." width="800">
+</picture>
 
 1. The **starter** reads a plan file, checks it, and starts one [Workflow](https://docs.temporal.io/workflows) run per media item. The whole plan goes into the Workflow's input, so each run keeps the plan it started with.
 2. The **Worker** runs the Workflow, `DynamicMediaWorkflow`. It checks the plan again, then runs each step as an [Activity](https://docs.temporal.io/activities) in dependency order. Steps in the same level run in parallel.
@@ -165,15 +155,10 @@ derivatives:
 
 The Workflow runs it in four levels. `hls` and `thumbnail` run in parallel:
 
-```mermaid
-flowchart LR
-  metadata --> stabilize
-  stabilize --> hls
-  stabilize --> thumbnail
-  metadata --> publish
-  hls --> publish
-  thumbnail --> publish
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/plan-graph-dark.svg">
+  <img src="docs/plan-graph-light.svg" alt="Plan my_new_camera in four levels: metadata, then stabilize, then hls and thumbnail in parallel, then publish, which also waits for metadata." width="700">
+</picture>
 
 The known step kinds are `metadata`, `custom_encode`, `ffmpeg_encode`, `hls`, `edit_proxy`, `stabilize`, `concat`, `preview`, `thumbnail`, `projection`, `bitrate_low`, `bitrate_high` and `publish` (`internal/types/types.go`). [`dsl/README.md`](dsl/README.md) has the full plan rules.
 

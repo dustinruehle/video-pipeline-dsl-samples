@@ -2,7 +2,7 @@
 
 This sample runs a video processing pipeline whose steps come from a YAML plan file. To support a new device or media type that reuses existing steps, you write a new plan file. You don't change Workflow code or redeploy Workers.
 
-It's written in Go with the [Temporal Go SDK](https://docs.temporal.io/develop/go) and runs on a local Temporal dev server or on [Temporal Cloud](https://docs.temporal.io/cloud).
+It's written in Go with the [Temporal Go SDK](https://docs.temporal.io/develop/go). The starter and the Worker run on your machine and connect to a local Temporal dev server or to [Temporal Cloud](https://docs.temporal.io/cloud).
 
 **In this README**
 
